@@ -1,0 +1,29 @@
+# Aegis v2 — Requirements
+# Install with: pip install -r requirements.txt
+
+# ── LangGraph / LangChain ─────────────────────────────────────────────────────
+langgraph>=0.1.0
+langchain>=0.2.0
+langchain-core>=0.2.0
+
+# ── HTTP / API ────────────────────────────────────────────────────────────────
+requests>=2.31.0
+
+# ── Memory ────────────────────────────────────────────────────────────────────
+chromadb>=0.5.0
+sentence-transformers>=2.7.0
+
+# ── SSH to Kali ───────────────────────────────────────────────────────────────
+paramiko>=3.4.0
+
+# ── Forensics module deps (already in forensics/requirements.txt) ─────────────
+Pillow>=10.0.0
+numpy>=1.24.0
+scipy>=1.11.0
+
+# ── Firewall (aegis-guard installed separately via pip install -e) ─────────────
+# aegis-guard  ← install from ~/Documents/projects/Agentic_firewall/aegis-guard/
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+pyyaml>=6.0
+python-dotenv>=1.0.0

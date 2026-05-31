@@ -1,0 +1,47 @@
+# Aegis v2 — Configuration
+# All settings here. Override any with environment variables.
+
+# ── LLM ──────────────────────────────────────────────────────────────────────
+llm:
+  model: "huihui_ai/qwen2.5-coder-abliterate:7b"
+  ollama_base_url: "http://localhost:11434"
+  temperature: 0.2
+  max_tokens: 1024
+  timeout_seconds: 60
+
+# ── Kali SSH ──────────────────────────────────────────────────────────────────
+kali:
+  host: ""                          # Set KALI_HOST env var or fill this in
+  user: "kali"
+  port: 22
+  key_path: "~/.ssh/kali_aegis"    # Generate: ssh-keygen -t ed25519 -f ~/.ssh/kali_aegis
+  command_timeout_seconds: 300
+
+# ── Memory (ChromaDB) ────────────────────────────────────────────────────────
+memory:
+  db_path: "./data/chromadb"
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+  max_findings_per_session: 100
+
+# ── Firewall (aegis-guard) ────────────────────────────────────────────────────
+firewall:
+  enabled: true
+  block_threshold: 0.60
+  warn_threshold: 0.30
+
+# ── Router ────────────────────────────────────────────────────────────────────
+router:
+  red_team_confidence_threshold: 0.80   # LLM must be this confident to route red_team
+  use_keyword_fast_path: true           # skip LLM for obvious keywords
+
+# ── Daily Assistant ───────────────────────────────────────────────────────────
+daily:
+  max_command_output_chars: 10000
+  command_timeout_seconds: 30
+  auto_run: true                        # run commands without asking (set false to preview first)
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+logging:
+  level: "WARNING"                      # DEBUG | INFO | WARNING | ERROR
+  file: "./logs/aegis.log"
+  max_bytes: 10485760                   # 10MB
