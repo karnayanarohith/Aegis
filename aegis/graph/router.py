@@ -203,6 +203,11 @@ def router_node(state: AegisState) -> AegisState:
     - LLM confidence >= 0.8 for red_team classification
     This prevents accidental offensive routing.
     """
+    # If mode is already forced (e.g. via CLI or user command), preserve it
+    current_mode = state.get("mode", "unknown")
+    if current_mode in ("daily", "blue_team", "red_team"):
+        return state
+
     user_input = state.get("user_input", "").strip()
 
     if not user_input:

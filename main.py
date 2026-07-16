@@ -1,7 +1,7 @@
 """
 main.py
 
-Aegis v2 — Entry point and LangGraph graph definition.
+Aegis  — Entry point and LangGraph graph definition.
 
 Graph structure:
     [user input]
@@ -73,12 +73,12 @@ _firewall_engine = None
 
 try:
     from aegis_guard.engine import FirewallEngine
-    from aegis_guard.config import load_config as _fw_load_config
+    from aegis_guard.config import FirewallConfig as _FWConfig
     _fw_config_path = "/home/rohith/Documents/projects/Agentic_firewall/aegis-guard/config.yaml"
-    _firewall_engine = FirewallEngine(config=_fw_load_config(_fw_config_path))
+    _firewall_engine = FirewallEngine(config=_FWConfig.from_yaml(_fw_config_path))
     _FIREWALL_AVAILABLE = True
-except ImportError:
-    pass
+except (ImportError, Exception) as e:
+    logger.warning(f"Firewall init failed: {e}")
 
 
 def firewall_node(state: AegisState) -> AegisState:

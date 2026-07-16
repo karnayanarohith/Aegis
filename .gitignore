@@ -66,3 +66,5 @@ dmypy.json
 *.pth
 *.h5
 *.onnx
+AEGIS_BRIEFING.md
+full_claude_chat.md

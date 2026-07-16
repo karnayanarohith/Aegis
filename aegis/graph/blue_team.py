@@ -50,7 +50,7 @@ _MODEL_NAME = OLLAMA_MODEL.replace("ollama/", "")
 # ── Module paths ──────────────────────────────────────────────────────────────
 
 # Forensics module — adjust if your layout differs
-_FORENSICS_DIR = Path(__file__).resolve().parents[2] / "modules" / "forensics"
+_FORENSICS_DIR = Path(__file__).resolve().parents[1] / "modules" / "forensics"
 
 # Aegis-guard firewall — installed as a package
 _AEGIS_GUARD_AVAILABLE = False
