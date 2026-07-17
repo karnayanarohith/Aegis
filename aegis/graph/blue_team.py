@@ -302,17 +302,21 @@ def _llm_reason(
     """
     results_summary = json.dumps(tool_results, indent=2, default=str)
 
-    system_prompt = """You are Aegis Blue Team — a defensive cybersecurity AI agent.
-You have just run forensic analysis tools and received structured results.
-Your job is to:
-1. Explain the findings clearly and concisely
-2. State what the results mean in plain language
-3. Give specific actionable recommendations
-4. Flag anything critical immediately
+    system_prompt = """You are Aegis Blue Team — a defensive cybersecurity AI agent operating as a Security Operations Center (SOC) analyst.
+Depending on the tool results, your job is to:
+1. Explain the findings clearly and concisely.
+2. State what the results mean in plain language.
+3. Give specific actionable recommendations.
+4. Flag critical threats (e.g., brute force, modified system files, OOM events) immediately.
 
-Be direct. No filler. No "Certainly!" — just the analysis and what to do next.
-If results indicate a threat, be clear about the severity.
-Format your response in clear sections where appropriate."""
+If performing "log_analysis", output a structured, professional SOC Dashboard. Use nice markdown boxes, tables, or clean bullet points to summarize:
+- System Status Overview (SIEM Alert Counts, Severity splits)
+- Top Alert Types and Sources
+- Recent Critical Events Timeline (with timestamps, type, message, severity)
+- Investigation notes & Actionable incident response recommendations
+
+Be direct. No filler. No introductory fluff like "Certainly!" or "Here is the analysis" — just the analysis, dashboard, and recommendations."""
+
 
     user_prompt = f"""User asked: "{user_input}"
 
@@ -335,7 +339,7 @@ Provide your analysis and recommendations."""
                 "stream": False,
                 "options": {"temperature": 0.2, "num_predict": 1024},
             },
-            timeout=60,
+            timeout=180,
         )
         resp.raise_for_status()
         return resp.json()["message"]["content"].strip()
@@ -510,10 +514,78 @@ def blue_team_node(state: AegisState) -> AegisState:
         )
         new_findings.append(finding)
 
+    # ── Log Analysis / SOC SIEM ───────────────────────────────────────────────
+    elif intent == "log_analysis":
+        alerts_path = Path(__file__).resolve().parents[2] / "logs" / "aegis_alerts.jsonl"
+        alerts = []
+        if alerts_path.exists():
+            try:
+                with open(alerts_path) as f:
+                    for line in f:
+                        if line.strip():
+                            alerts.append(json.loads(line))
+            except Exception as e:
+                tool_results["log_analysis_error"] = str(e)
+
+        if not alerts:
+            response = (
+                "No system security alerts or logs were found.\n\n"
+                "To start the Aegis SOC Monitor, run:\n"
+                "`python aegis_monitor.py --daemon` in the background.\n\n"
+                "To generate mock SOC events for testing, run:\n"
+                "`python aegis_monitor.py --mock`"
+            )
+            updated_state.update({"response": response})
+            return add_message(updated_state, "assistant", response)
+
+        # Compute log statistics
+        total = len(alerts)
+        severities = {"info": 0, "low": 0, "medium": 0, "high": 0}
+        types = {}
+        
+        # Read last 100 alerts for detailed stats, but keep a list of the last 15 for prompt summary
+        for alert in alerts[-100:]:
+            sev = alert.get("severity", "info").lower()
+            if sev in severities:
+                severities[sev] += 1
+            else:
+                severities["info"] += 1
+                
+            atype = alert.get("type", "unknown")
+            types[atype] = types.get(atype, 0) + 1
+            
+        recent = alerts[-15:]
+        recent.reverse() # Show newest first
+
+        tool_results["log_analysis"] = {
+            "total_alerts_last_100": total if total < 100 else 100,
+            "total_alerts_all_time": total,
+            "severity_distribution": severities,
+            "event_types": types,
+            "recent_alerts": recent,
+        }
+
+        # Determine finding severity
+        max_severity = "info"
+        if severities["high"] > 0:
+            max_severity = "high"
+        elif severities["medium"] > 0:
+            max_severity = "medium"
+        elif severities["low"] > 0:
+            max_severity = "low"
+
+        finding = _build_finding(
+            category="log_analysis",
+            summary=f"SOC Log Analysis: {total} total alerts. High: {severities['high']}, Medium: {severities['medium']}",
+            detail=tool_results["log_analysis"],
+            severity=max_severity,
+        )
+        new_findings.append(finding)
+
     # ── General / unknown Blue Team ───────────────────────────────────────────
     else:
         tool_results["status"] = {
-            "available_tools": ["forensics", "file_recovery", "firewall"],
+            "available_tools": ["forensics", "file_recovery", "firewall", "log_analysis"],
             "message": "Blue Team mode active. Available operations listed.",
         }
 
@@ -526,3 +598,4 @@ def blue_team_node(state: AegisState) -> AegisState:
     updated_state["response"] = response
 
     return add_message(updated_state, "assistant", response)
+

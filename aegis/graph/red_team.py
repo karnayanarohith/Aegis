@@ -442,7 +442,7 @@ Provide your analysis and recommended next steps."""
                 "stream": False,
                 "options": {"temperature": 0.2, "num_predict": 1024},
             },
-            timeout=60,
+            timeout=180,
         )
         resp.raise_for_status()
         return resp.json()["message"]["content"].strip()

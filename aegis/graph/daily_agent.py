@@ -122,7 +122,7 @@ def _llm(messages: list[dict], max_tokens: int = 1024, temperature: float = 0.2)
                 "stream": False,
                 "options": {"temperature": temperature, "num_predict": max_tokens},
             },
-            timeout=60,
+            timeout=180,
         )
         resp.raise_for_status()
         return resp.json()["message"]["content"].strip()

@@ -150,7 +150,7 @@ def _llm_route(user_input: str, conversation_history: list[dict]) -> dict[str, A
         resp = requests.post(
             f"{OLLAMA_BASE}/api/chat",
             json=payload,
-            timeout=30,
+            timeout=90,
         )
         resp.raise_for_status()
         raw = resp.json()["message"]["content"].strip()
