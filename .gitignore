@@ -68,3 +68,4 @@ dmypy.json
 *.onnx
 AEGIS_BRIEFING.md
 full_claude_chat.md
+research_scratch/
